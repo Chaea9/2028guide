@@ -66,27 +66,27 @@ with tab_chat:
         ids = [f"doc_{i}" for i in range(len(texts))]
 
         local_client = genai.Client(api_key=current_api_key)
-        batch_size = 15
+        batch_size = 8
         for i in range(0, len(texts), batch_size):
-            batch_texts = texts[i : i + batch_size]
-            batch_metadatas = metadatas[i : i + batch_size]
-            batch_ids = ids[i : i + batch_size]
+          batch_texts = texts[i : i + batch_size]
+          batch_metadatas = metadatas[i : i + batch_size]
+          batch_ids = ids[i : i + batch_size]
 
-            response = local_client.models.embed_content(
-                model=EMBEDDING_MODEL,
-                contents=batch_texts,
-            )
-            embeddings = [e.values for e in response.embeddings]
+          response = local_client.models.embed_content(
+              model=EMBEDDING_MODEL,
+              contents=batch_texts,
+          )
+          embeddings = [e.values for e in response.embeddings]
 
-            collection.add(
-                documents=batch_texts,
-                metadatas=batch_metadatas,
-                ids=batch_ids,
-                embeddings=embeddings,
-            )
+          collection.add(
+              documents=batch_texts,
+              metadatas=batch_metadatas,
+              ids=batch_ids,
+              embeddings=embeddings,
+          )
 
-            if i + batch_size < len(texts):
-                time.sleep(5)
+          if i + batch_size < len(texts):
+            time.sleep(15)
 
         return collection
 
