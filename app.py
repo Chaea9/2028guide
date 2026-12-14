@@ -5,6 +5,30 @@ from google.genai import types
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import streamlit as st
+import time
+
+    local_client = genai.Client(api_key=current_api_key)
+    batch_size = 15  # 기존 100에서 줄여 분당 토큰 제한(30,000) 초과 방지
+    for i in range(0, len(texts), batch_size):
+      batch_texts = texts[i : i + batch_size]
+      batch_metadatas = metadatas[i : i + batch_size]
+      batch_ids = ids[i : i + batch_size]
+
+      response = local_client.models.embed_content(
+          model=EMBEDDING_MODEL,
+          contents=batch_texts,
+      )
+      embeddings = [e.values for e in response.embeddings]
+
+      collection.add(
+          documents=batch_texts,
+          metadatas=batch_metadatas,
+          ids=batch_ids,
+          embeddings=embeddings,
+      )
+
+      if i + batch_size < len(texts):
+        time.sleep(5)  # 요청 간격 확보
 
 # 1. 페이지 설정
 st.set_page_config(
